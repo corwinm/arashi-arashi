@@ -4,7 +4,8 @@ This repository is the meta-repo that coordinates work across the child reposito
 
 ## Core Rule
 
-- Put implementation in the affected child repository under `repos/<project>/`.
+- Create and track all GitHub issues in `corwinm/arashi-arashi`, even when only one child repository is affected. Search the meta-repo for existing issues before creating a new one.
+- Keep implementation and implementation PRs in the affected child repository under `repos/<project>/`.
 - Keep shared context, planning, cross-repo notes, and workspace-level guidance in this meta-repo.
 
 ## How To Work In This Workspace
