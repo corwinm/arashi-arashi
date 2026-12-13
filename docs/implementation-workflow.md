@@ -92,7 +92,10 @@ Use each other child repository's `AGENTS.md` and package scripts for its exact 
 2. Run an independent repository-aware review before the first ready-for-review push.
 3. Push exact reviewed heads and open issue-linked pull requests.
 4. Verify remote CI on those heads.
-5. Merge child implementation first when the parent archives child-owned behavior.
-6. When an OpenSpec change exists, use OpenSpec Archive only after implementation is complete and approved.
+5. For coordinated CLI features, merge the approved PRs in order, skipping unaffected repositories. Merge `arashi` first, then `arashi-docs`, then `arashi-skills`. Keep the meta-repo PR open until the child changes have merged. Prefer squash merges with Conventional Commit messages.
+6. After the child PRs merge, archive the approved OpenSpec change on the existing meta-repo PR branch. Review the resulting canonical specs and archive, run `openspec validate --all --strict` and the meta-repo checks, then push to that same PR.
+7. Use `Refs corwinm/arashi-arashi#NNN` in child PRs and `Closes #NNN` in the OpenSpec PR. Verify CI on the updated head before merging the OpenSpec PR last. Confirm that GitHub closed the originating issue.
 
-The archived change is historical evidence; `openspec/specs/` is the post-archive canonical contract.
+The archived change records the history. `openspec/specs/` holds the canonical requirements.
+
+The maintainer triggers CLI releases manually or explicitly requests a release. Merging a feature does not authorize a release.
