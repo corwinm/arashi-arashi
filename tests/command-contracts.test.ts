@@ -941,7 +941,7 @@ describe("cross-repository command contracts", () => {
       docsPath,
       JSON.stringify({
         ...contract,
-        modes: ["none", "auto", "sesh", "herdr", "drift"],
+        modes: ["none", "auto", "sesh", "herdr", "rex", "drift"],
       }),
     );
 
@@ -955,7 +955,7 @@ describe("cross-repository command contracts", () => {
   });
   test("derives coordinated create semantics from the CLI contract and schema", async () => {
     const root = await fixture();
-    const modes = ["none", "auto", "sesh", "herdr", "future"];
+    const modes = ["none", "auto", "sesh", "herdr", "rex", "future"];
     for (const relativePath of [
       "repos/arashi/contracts/create-launch-config.json",
       "repos/arashi-docs/contracts/create-launch-config.json",
@@ -983,7 +983,7 @@ describe("cross-repository command contracts", () => {
     const data = JSON.parse(await readFile(path, "utf8"));
     data.definitions.CreateCommandDefaults.properties.launch = {
       $ref: "#/definitions/SwitchMode",
-      enum: ["none", "auto", "sesh", "herdr"],
+      enum: ["none", "auto", "sesh", "herdr", "rex"],
     };
     delete data.definitions.EditorCommandDefaults.properties.create;
     delete data.definitions.EditorDefaultsConfig.properties.cursor;

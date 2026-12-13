@@ -20,7 +20,7 @@ const roots: string[] = [];
 const createLaunchContract = {
   schemaVersion: 1,
   canonicalField: "defaults.create.launch",
-  modes: ["none", "auto", "sesh", "herdr"],
+  modes: ["none", "auto", "sesh", "herdr", "rex"],
   absentMode: "none",
   switch: {
     field: "defaults.create.switch",
@@ -54,7 +54,7 @@ const createLaunchContract = {
     "opposite-explicit-launchers",
     "invalid-values",
   ],
-  jsonRestrictedModes: ["auto", "sesh", "herdr"],
+  jsonRestrictedModes: ["auto", "sesh", "herdr", "rex"],
   failurePreservesCreatedWorktrees: true,
 };
 const kittyWorktreeSessionContract = {
@@ -244,6 +244,7 @@ const tabLauncherSupport = {
     "macos-ghostty-1.3+",
     "macos-iterm2",
     "managed-kitty",
+    "rex",
     "sesh",
     "tmux",
     "wezterm-with-pane",
@@ -267,6 +268,7 @@ const optionPolicies = {
         "--launch",
         "--no-launch",
         "--no-switch",
+        "--rex",
         "--sesh",
         "--switch",
         "--tmux",
@@ -285,7 +287,7 @@ const optionPolicies = {
     },
     "--tmux": {
       compatibleOptions: ["--no-launch", "--no-switch"],
-      conflicts: ["--herdr", "--sesh"],
+      conflicts: ["--herdr", "--rex", "--sesh"],
       environment: { name: "TMUX", nonEmptyAfterTrim: true },
       implies: ["launch", "switch"],
       json: {
@@ -304,6 +306,7 @@ const optionPolicies = {
         "--kiro",
         "--no-cd",
         "--no-default-launch",
+        "--rex",
         "--sesh",
         "--tmux",
         "--vscode",
@@ -326,6 +329,7 @@ const optionPolicies = {
         "--cursor",
         "--herdr",
         "--kiro",
+        "--rex",
         "--sesh",
         "--vscode",
       ],
@@ -354,6 +358,7 @@ For create, create tab implies launch and switch, wins over \`--no-launch\` and 
 | managed Kitty | Exact managed session/tab | Managed tab | Managed remote-control identity |
 | tmux / sesh | tmux window or sesh-managed session | Managed tab equivalent | Active tmux/session evidence |
 | cmux | Workspace | cmux workspace / vertical tab | Active session identifiers |
+| Rex | Fresh Rex session | Focused tab | Exact pane and app |
 | active-workspace Herdr | Workspace | Herdr tab | Active workspace ID |
 | Terminal.app | New window | Unsupported | No supported true-tab automation |
 | iTerm2 | New window | True tab | Current application/window/session |
@@ -401,6 +406,7 @@ A requested tab never silently falls back. Enforce each guard before option or c
 | Unmanaged Kitty | New Kitty OS window | \`TAB_DISPOSITION_UNSUPPORTED\`; never probe another instance |
 | tmux and sesh | \`tmux new-window -c <path>\` | same managed primitive, reported as tab equivalent |
 | cmux | workspace | same workspace/vertical-tab primitive |
+| Rex | Fresh Rex session | True tab |
 | Herdr | \`herdr worktree open\` | \`herdr tab create\`; missing evidence returns \`TAB_DISPOSITION_UNSUPPORTED\` |
 | Automatically detected IDE with unavailable CLI | continue terminal resolution | continue terminal resolution |
 | VS Code / Cursor / Kiro | \`--new-window\` | \`TAB_DISPOSITION_UNSUPPORTED\` |
@@ -437,7 +443,7 @@ async function fixture(): Promise<string> {
             switch: { type: "boolean" },
           },
         },
-        CreateLaunchMode: { enum: ["none", "auto", "sesh", "herdr"] },
+        CreateLaunchMode: { enum: ["none", "auto", "sesh", "herdr", "rex"] },
         EditorCommandDefaults: {
           properties: {
             create: { $ref: "#/definitions/CreateCommandDefaults" },
@@ -454,13 +460,13 @@ async function fixture(): Promise<string> {
           additionalProperties: false,
           properties: { mode: { $ref: "#/definitions/SwitchMode" } },
         },
-        SwitchMode: { enum: ["auto", "cd", "launch", "sesh", "herdr"] },
+        SwitchMode: { enum: ["auto", "cd", "launch", "sesh", "herdr", "rex"] },
       },
     },
     "repos/arashi-docs/contracts/switch-config.json": {
       schemaVersion: 1,
       canonicalField: "defaults.switch.mode",
-      modes: ["auto", "cd", "launch", "sesh", "herdr"],
+      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex"],
       absentMode: "launch",
       autoOrder: ["tmux", "herdr", "cmux", "ide", "kitty", "cd", "platform"],
       legacyFields: [
@@ -475,7 +481,7 @@ async function fixture(): Promise<string> {
     "repos/arashi-skills/contracts/switch-config.json": {
       schemaVersion: 1,
       canonicalField: "defaults.switch.mode",
-      modes: ["auto", "cd", "launch", "sesh", "herdr"],
+      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex"],
       absentMode: "launch",
       autoOrder: ["tmux", "herdr", "cmux", "ide", "kitty", "cd", "platform"],
       legacyFields: [
