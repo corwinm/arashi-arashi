@@ -57,7 +57,7 @@ aw --version
 7. Implement approved OpenSpec tasks or follow the issue directly, and keep code in the owning child repository.
 8. Run repository-local checks plus the meta-repository checks below.
 9. Open cross-linked pull requests for every changed repository.
-10. Archive any OpenSpec change after implementation is merged.
+10. Follow the [feature merge order](docs/implementation-workflow.md#5-review-and-deliver). After the child PRs merge, archive the change in the existing OpenSpec PR and use that PR to close the issue.
 
 ## Meta-Repository Validation
 

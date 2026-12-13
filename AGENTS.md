@@ -21,6 +21,7 @@ This repository is the meta-repo that coordinates work across the child reposito
 - If a feature changes both planning artifacts and project implementation, commit each affected repository separately.
 - When command behavior, configuration, or user workflow changes in `repos/arashi`, review companion updates in `repos/arashi-docs/` and `repos/arashi-skills/`.
 - When multiple repositories need PRs, include explicit cross-links between the PRs and reference the originating issue in each one.
+- For coordinated CLI features, follow the [merge and archive workflow](docs/implementation-workflow.md#5-review-and-deliver). Leave releases to the maintainer unless explicitly requested.
 
 ## Repo-Specific Rules
 
