@@ -14,6 +14,8 @@
 ### Modified Capabilities
 
 - launch-disposition: Opt in to a fresh Rex session.
+- switch-command: Accept `rex` as a switch mode and keep explicit tmux authoritative.
+- create-command-defaults: Accept `rex` in terminal and editor create defaults.
 
 ## Impact
 
