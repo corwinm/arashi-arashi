@@ -4,6 +4,8 @@
 
 For switch and create with `--tab`, the system SHALL select Rex when TERM_PROGRAM is rex after explicit and managed launchers take precedence. It SHALL preserve ordinary launch and shell cd behavior.
 
+For a live Rex launch, Arashi SHALL require a full `block:<UUID>` in `REX_BLOCK` and verify an exact block ID match across all windows and layers of the inspected session, including unfocused layers. Labels and partial IDs SHALL NOT satisfy this check.
+
 #### Scenario: Multiple sessions are open
 
 - **WHEN** the Rex CLI confirms the full REX_BLOCK belongs to the inspected session
@@ -12,6 +14,7 @@ For switch and create with `--tab`, the system SHALL select Rex when TERM_PROGRA
 
 #### Scenario: Rex target cannot be verified
 
+- **GIVEN** switch or create is performing a live Rex tab launch
 - **WHEN** the CLI is missing or the block is missing, incomplete, stale or absent from inspection
 - **THEN** Arashi reports TAB_DISPOSITION_UNSUPPORTED with recovery guidance before hooks or worktree mutation
 
@@ -24,3 +27,4 @@ For switch and create with `--tab`, the system SHALL select Rex when TERM_PROGRA
 
 - **WHEN** creation fails or its JSON lacks a nonblank string window_id
 - **THEN** Arashi reports LAUNCH_FAILED without retry or fallback
+- **AND** advises the user to check for an existing Rex tab before retrying
