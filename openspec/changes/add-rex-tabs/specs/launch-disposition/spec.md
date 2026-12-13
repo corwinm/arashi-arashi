@@ -15,7 +15,7 @@ For a live Rex launch, Arashi SHALL require a full `block:<UUID>` in `REX_BLOCK`
 #### Scenario: Rex target cannot be verified
 
 - **GIVEN** switch or create is performing a live Rex tab launch
-- **WHEN** the CLI is missing or the block is missing, incomplete, stale or absent from inspection
+- **WHEN** the Rex CLI is missing, the block ID is missing or incomplete, session inspection fails or returns malformed or unparseable output, or the inspected session does not contain the exact block ID
 - **THEN** Arashi reports TAB_DISPOSITION_UNSUPPORTED with recovery guidance before hooks or worktree mutation
 
 #### Scenario: Dry-run has no live target
