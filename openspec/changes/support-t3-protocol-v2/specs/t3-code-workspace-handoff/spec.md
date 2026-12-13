@@ -81,6 +81,12 @@ T3 handoff SHALL accept stable official T3 releases >=0.1.15 with matching CLI/s
 - **THEN** Arashi SHALL verify the exact canonical project through the projects API and use one `orchestration.launchThread` request with explicit root strategy, effective permissions, selected model and options, and the original prompt
 - **AND** persist stable identifiers and the submission marker before launch
 
+#### Scenario: The environment cannot honor the exact checkout or requested permissions
+
+- **WHEN** the checkout is T3's managed scratch root, effective session permissions are insufficient, managed policy disallows the requested runtime mode, or an agent mode can bypass required approvals
+- **THEN** Arashi SHALL reject handoff before project creation or task submission without changing the requested permission
+- **AND** an explicit session permissions list SHALL take precedence over legacy scopes even when empty
+
 #### Scenario: Protocol 2 recovery after restart
 
 - **WHEN** a protocol 2 launch may have reached T3
