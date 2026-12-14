@@ -521,7 +521,7 @@ The system SHALL preserve the existing non-mutating restriction for `arashi swit
 
 ### Requirement: Configure switch behavior with one canonical mode
 
-The system SHALL expose `defaults.switch.mode` as the single canonical configured switch choice, SHALL accept `auto`, `cd`, `launch`, `sesh`, and `herdr`, and SHALL NOT advertise `defaults.switch.launchMode` in the generated schema, maintained examples, generated agent-readable exports, or skill guidance. An absent configured mode SHALL preserve automatic launcher selection without preferring parent-shell `cd`. `defaults.create` and editor-scoped create defaults SHALL retain an independent `switch` boolean and SHALL use their own canonical `launch` choice.
+The system SHALL expose `defaults.switch.mode` as the single canonical configured switch choice, SHALL accept `auto`, `cd`, `launch`, `sesh`, `herdr`, and `rex`, and SHALL NOT advertise `defaults.switch.launchMode` in the generated schema, maintained examples, generated agent-readable exports, or skill guidance. An absent configured mode SHALL preserve automatic launcher selection without preferring parent-shell `cd`. `defaults.create` and editor-scoped create defaults SHALL retain an independent `switch` boolean and SHALL use their own canonical `launch` choice.
 
 #### Scenario: Automatic contextual mode is configured
 
@@ -548,6 +548,11 @@ The system SHALL expose `defaults.switch.mode` as the single canonical configure
 - **WHEN** a user configures `defaults.switch.mode` as `herdr`
 - **THEN** Arashi selects the existing explicit Herdr launch behavior regardless of shell-integration availability or automatic context detection
 
+#### Scenario: Explicit Rex mode is configured
+
+- **WHEN** a user configures `defaults.switch.mode` as `rex` and supplies no override
+- **THEN** Arashi requests a fresh Rex session even when tmux is active
+
 #### Scenario: Switch mode is absent
 
 - **WHEN** a configured or standalone repository has no `defaults.switch.mode`
@@ -557,7 +562,7 @@ The system SHALL expose `defaults.switch.mode` as the single canonical configure
 #### Scenario: Canonical schema is generated
 
 - **WHEN** Arashi generates its configuration schema
-- **THEN** `defaults.switch.mode` enumerates `auto`, `cd`, `launch`, `sesh`, and `herdr`
+- **THEN** `defaults.switch.mode` enumerates `auto`, `cd`, `launch`, `sesh`, `herdr`, and `rex`
 - **AND** `defaults.switch.launchMode` is not a canonical schema property
 - **AND** create defaults expose their independent canonical `launch` choice without create-specific `launchMode`
 
@@ -648,7 +653,7 @@ The system SHALL continue reading legacy `defaults.switch.launchMode` and `defau
 
 ### Requirement: Explicit plain tmux switching
 
-The system SHALL allow plain tmux to be selected by `arashi switch --tmux`, SHALL give that explicit launcher precedence over configured behavior and automatic context detection, and SHALL use the existing argv-safe `tmux new-window -c <worktree-path>` launcher. The configured switch-mode vocabulary SHALL remain unchanged.
+The system SHALL allow plain tmux to be selected by `arashi switch --tmux`, SHALL give that explicit launcher precedence over configured behavior and automatic context detection, and SHALL use the existing argv-safe `tmux new-window -c <worktree-path>` launcher. Plain tmux SHALL remain a CLI-only selector.
 
 #### Scenario: Explicit tmux overrides configured directory switching
 
@@ -657,7 +662,7 @@ The system SHALL allow plain tmux to be selected by `arashi switch --tmux`, SHAL
 
 #### Scenario: Explicit tmux overrides a configured launcher
 
-- **WHEN** the user runs `arashi switch --tmux <target>` with active tmux evidence and `defaults.switch.mode` is `sesh` or `herdr`
+- **WHEN** the user runs `arashi switch --tmux <target>` with active tmux evidence and `defaults.switch.mode` is `sesh`, `herdr`, or `rex`
 - **THEN** Arashi invokes plain tmux instead of the configured launcher
 
 #### Scenario: Explicit tmux overrides another managed environment
@@ -675,10 +680,10 @@ The system SHALL allow plain tmux to be selected by `arashi switch --tmux`, SHAL
 - **WHEN** the selected worktree path contains spaces or shell-significant characters
 - **THEN** Arashi passes the exact path as the single argument following `tmux new-window -c` without shell interpolation
 
-#### Scenario: Configuration vocabulary remains unchanged
+#### Scenario: Plain tmux is excluded from configured modes
 
 - **WHEN** Arashi validates or publishes the unified switch configuration contract
-- **THEN** `defaults.switch.mode` continues to accept only `auto`, `cd`, `launch`, `sesh`, and `herdr`
+- **THEN** `defaults.switch.mode` continues to accept only `auto`, `cd`, `launch`, `sesh`, `herdr`, and `rex`
 - **AND** configured `auto` remains the persistent contextual mode that chooses plain tmux when active tmux evidence is present
 
 ### Requirement: Explicit plain tmux selection fails closed

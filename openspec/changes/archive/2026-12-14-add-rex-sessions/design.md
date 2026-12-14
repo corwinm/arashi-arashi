@@ -19,6 +19,8 @@ Fail closed without client evidence. Selection acknowledges the app action, not 
 
 ## Verification
 
-The installed Rex CLI created disposable sessions with a shell at a path containing spaces, an apostrophe, an ampersand and Unicode. Replaying the same keyed request returned identical session, window and block IDs. Two deliberate launches with the same label produced distinct destinations. All disposable sessions were removed.
+The installed Rex CLI created disposable sessions with a shell at a path containing spaces, an apostrophe, an ampersand and Unicode. Replaying the same keyed request returned identical session, window and block IDs. Two deliberate launches with the same label produced distinct destinations. All sessions from that smoke test were removed.
 
-No isolated app client was available. The smoke test substituted client discovery, action inspection and selection. Tests cover denied Remote Control and missing or incorrect acknowledgements. Live app visibility remains unverified. No existing session, client or setting was changed.
+No isolated app client was available. The smoke test substituted client discovery, action inspection and selection. Tests cover denied Remote Control and missing or incorrect acknowledgements.
+
+In a separate live test, the maintainer ran the compiled CLI with `switch --rex` from a Rex pane and confirmed the app switched as expected. Rex reported one new session, its shell opened in the intended worktree with spaces, an ampersand and Unicode in its path, and both original sessions remained available. No settings changed.

@@ -723,7 +723,7 @@ async function fixture(): Promise<string> {
   }
   return root;
 }
-async function schemaV5Fixture(): Promise<string> {
+async function schemaV5Fixture(legacySwitch = true): Promise<string> {
   const root = await fixture();
   for (const relativePath of [
     "repos/arashi/contracts/cli-commands.json",
@@ -739,6 +739,27 @@ async function schemaV5Fixture(): Promise<string> {
   }
   const contractPath = join(root, "repos/arashi/contracts/cli-commands.json");
   const contract = JSON.parse(await readFile(contractPath, "utf8"));
+  // The schema-v5 switch fixture predates T3. Downgrade both copies together
+  // so the Rex launcher retains all conflicts with other v5 options.
+  if (legacySwitch) {
+    const docsPath = join(root, "repos/arashi-docs/contracts/cli-options.json");
+    const docs = JSON.parse(await readFile(docsPath, "utf8"));
+    const t3Options = new Set<string>(docs.switch.t3.options);
+    delete docs.switch.t3;
+    await writeFile(docsPath, JSON.stringify(docs));
+    const command = contract.commands.find(
+      (entry: { path: string }) => entry.path === "switch",
+    );
+    command.options = command.options.filter(
+      (option: { long: string }) => !t3Options.has(option.long),
+    );
+    for (const { semanticPolicy } of command.options) {
+      if (semanticPolicy?.conflicts)
+        semanticPolicy.conflicts = semanticPolicy.conflicts.filter(
+          (flag: string) => !t3Options.has(flag),
+        );
+    }
+  }
   contract.schemaVersion = 5;
   delete contract.root;
   contract.commands = contract.commands
@@ -789,7 +810,7 @@ async function schemaV5Fixture(): Promise<string> {
   return root;
 }
 async function schemaV6Fixture(): Promise<string> {
-  const root = await schemaV5Fixture();
+  const root = await schemaV5Fixture(false);
   const copies = [
     "repos/arashi/README.md",
     "repos/arashi/contracts/cli-commands.json",
