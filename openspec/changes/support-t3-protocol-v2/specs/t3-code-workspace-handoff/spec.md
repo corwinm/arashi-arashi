@@ -97,10 +97,50 @@ T3 handoff SHALL accept stable official T3 releases >=0.1.15 with matching CLI/s
 
 - **WHEN** a component is older than 0.1.15 or advertises protocol 1
 - **THEN** Arashi SHALL require an upgrade before mutation and SHALL retain duplicate protection for legacy receipts without attempting legacy transport
+- **AND** for an older release the diagnostic SHALL include the detected version and the supported minimum of 0.1.15, even if both components match and advertise protocol 2
+- **AND** for an unsupported protocol the diagnostic SHALL identify the detected protocol and required protocol 2
+
+### Requirement: Prevent blind duplicate handoff retries
+
+Arashi SHALL persist a private, credential-free receipt before native dispatch. Create receipts identify the exact canonical parent checkout. Switch receipts identify the exact selected checkout and a local intent ID supplied by `--t3-intent`, which defaults to `default`. Arashi SHALL reconcile saved identifiers on retry and SHALL NOT resubmit an accepted or potentially submitted task.
+
+#### Scenario: Definite failure is retried against the same workspace
+
+- **WHEN** a matching receipt records a definite failed dispatch and the user reruns create for the same branch with `--conflict REUSE_EXISTING` and the same handoff intent
+- **THEN** Arashi reuses the exact workspace and may attempt dispatch again without recreating it
+
+#### Scenario: Successful dispatch is not duplicated
+
+- **WHEN** create encounters a successful create receipt for the same parent checkout
+- **THEN** Arashi SHALL refuse another automatic create handoff and report the saved identifiers and manual navigation guidance
+
+#### Scenario: Accepted switch intent is retried
+
+- **WHEN** switch receives the same task and settings for an accepted protocol 2 intent on the same checkout
+- **THEN** Arashi SHALL return the saved success and navigation guidance without submitting another task
+- **AND** changing the task under that intent SHALL fail without launching
+
+#### Scenario: A deliberate new switch intent follows a successful handoff
+
+- **WHEN** the checkout has an accepted create or switch receipt and the user selects an unused switch intent ID
+- **THEN** Arashi MAY start one new task after verifying the checkout and prerequisites and confirming that all prior handoffs on that checkout are resolved
+- **AND** a fresh ID SHALL NOT bypass an unresolved receipt or active handoff
+
+#### Scenario: Uncertain dispatch requires reconciliation
+
+- **WHEN** a native request is interrupted, returns malformed output, or otherwise might have succeeded server-side without a trustworthy response
+- **THEN** Arashi records and reports an indeterminate outcome
+- **AND** refuses blind retry until the user reconciles the exact workspace/project/thread in T3
+
+#### Scenario: Receipt protects prompt content and credentials
+
+- **WHEN** any handoff state is persisted or returned
+- **THEN** it contains only a prompt digest and allowlisted identifiers/outcomes
+- **AND** excludes prompt text, tokens, credentials, authenticated URLs, and raw transport commands/output
 
 ### Requirement: Reconcile native partial success and retain legacy receipt protection
 
-Native receipts SHALL persist known environment/project/thread/message identifiers before requests and a submission marker before task dispatch. Retries SHALL reconcile these identifiers. An uncertain submission SHALL only confirm acceptance, never blindly repeat it. Bridge-era and protocol 1 receipts SHALL block redispatch of the same task until manually reconciled. Cleanup and receipt failure SHALL retain proven remote success.
+Before sending `project.create`, Arashi SHALL persist the client-generated project ID, exact checkout, environment ID and pending project mutation in the private receipt. Before sending `orchestration.launchThread`, Arashi SHALL persist the confirmed project ID, thread ID, message ID and submission marker. If either save fails, Arashi SHALL NOT send the corresponding request. Retries SHALL reconcile these identifiers. An uncertain submission SHALL only confirm acceptance, never blindly repeat it. Bridge-era and protocol 1 receipts SHALL block redispatch of the same task until manually reconciled. Cleanup and receipt failure SHALL retain proven remote success.
 
 #### Scenario: Task acceptance response is lost
 
