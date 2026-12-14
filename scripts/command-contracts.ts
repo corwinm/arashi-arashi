@@ -227,7 +227,7 @@ export const createBaseSemanticPolicy: Obj = {
   },
 };
 const execFileAsync = promisify(execFile);
-const switchModes = ["auto", "cd", "launch", "sesh", "herdr"];
+const switchModes = ["auto", "cd", "launch", "sesh", "herdr", "rex"];
 const switchAutoOrder = [
   "tmux",
   "herdr",
@@ -522,13 +522,16 @@ const sameStrings = (left: string[] | undefined, right: string[]): boolean =>
 const completionCandidates = new Map<string, Obj>([
   [
     "config effective.--create-launch",
-    { candidateKind: "choice", choices: ["auto", "herdr", "none", "sesh"] },
+    {
+      candidateKind: "choice",
+      choices: ["auto", "herdr", "none", "rex", "sesh"],
+    },
   ],
   [
     "config effective.--switch-mode",
     {
       candidateKind: "choice",
-      choices: ["auto", "cd", "herdr", "launch", "sesh"],
+      choices: ["auto", "cd", "herdr", "launch", "rex", "sesh"],
     },
   ],
   [
@@ -568,6 +571,13 @@ const completionCandidates = new Map<string, Obj>([
   ],
   ["status.--group", { candidateKind: "group" }],
   ["status.--only", { candidateKind: "repository" }],
+  [
+    "switch.--permission",
+    {
+      candidateKind: "choice",
+      choices: ["approval-required", "auto-accept-edits", "full-access"],
+    },
+  ],
   ["switch.filter", { candidateKind: "worktree" }],
   ["sync.--group", { candidateKind: "group" }],
   ["sync.--only", { candidateKind: "repository" }],
@@ -619,6 +629,7 @@ const tabLauncherSupport: Obj = {
     "macos-ghostty-1.3+",
     "macos-iterm2",
     "managed-kitty",
+    "rex",
     "sesh",
     "tmux",
     "wezterm-with-pane",
@@ -645,6 +656,7 @@ const canonicalOptionPolicies: Record<
         "--launch",
         "--no-launch",
         "--no-switch",
+        "--rex",
         "--sesh",
         "--switch",
         "--tmux",
@@ -663,7 +675,7 @@ const canonicalOptionPolicies: Record<
     },
     "--tmux": {
       compatibleOptions: ["--no-launch", "--no-switch"],
-      conflicts: ["--herdr", "--sesh"],
+      conflicts: ["--herdr", "--rex", "--sesh"],
       environment: { name: "TMUX", nonEmptyAfterTrim: true },
       implies: ["launch", "switch"],
       json: {
@@ -682,6 +694,7 @@ const canonicalOptionPolicies: Record<
         "--kiro",
         "--no-cd",
         "--no-default-launch",
+        "--rex",
         "--sesh",
         "--tmux",
         "--vscode",
@@ -704,6 +717,7 @@ const canonicalOptionPolicies: Record<
         "--cursor",
         "--herdr",
         "--kiro",
+        "--rex",
         "--sesh",
         "--vscode",
       ],
@@ -983,6 +997,7 @@ const expectedSchemaV5OptionSurface = new Map<string, readonly string[]>([
       "--no-launch",
       "--no-progress",
       "--no-switch",
+      "--rex",
       "--sesh",
       "--switch",
       "--tab",
@@ -1059,6 +1074,7 @@ const expectedSchemaV5OptionSurface = new Map<string, readonly string[]>([
       "--no-default-launch",
       "--path",
       "--repos",
+      "--rex",
       "--sesh",
       "--tab",
       "--tmux",
@@ -1102,6 +1118,7 @@ const explicitSwitchOptions = [
   "--cursor",
   "--herdr",
   "--kiro",
+  "--rex",
   "--sesh",
   "--tmux",
   "--vscode",
@@ -1116,6 +1133,7 @@ const switchPolicyExpected = (long: string): Obj | undefined => {
         "--kiro",
         "--launch",
         "--no-cd",
+        "--rex",
         "--sesh",
         "--tab",
         "--tmux",
@@ -1157,6 +1175,7 @@ const switchPolicyExpected = (long: string): Obj | undefined => {
           auto: "launch",
           cd: "launch",
           herdr: "preserve-named-launcher",
+          rex: "preserve-named-launcher",
           launch: "launch",
           sesh: "preserve-named-launcher",
         },
@@ -1184,6 +1203,7 @@ const switchPolicyExpected = (long: string): Obj | undefined => {
           auto: "preserve-configured-or-contextual-behavior",
           cd: "preserve-configured-or-contextual-behavior",
           herdr: "automatic-launch",
+          rex: "automatic-launch",
           launch: "preserve-configured-or-contextual-behavior",
           sesh: "automatic-launch",
         },
@@ -1378,7 +1398,7 @@ const normalizedDocsCliOptions: Obj = {
     launchPreservesConfiguredLauncher: true,
     ignoreConfiguredLauncher: {
       preserveBehaviorModes: ["auto", "cd", "launch"],
-      namedLaunchModesBecomeAutomatic: ["sesh", "herdr"],
+      namedLaunchModesBecomeAutomatic: ["sesh", "herdr", "rex"],
     },
     cdConflicts: ["launch", "tab", "explicit-launcher"],
     explicitLauncherWithTabAuthoritative: true,
@@ -1875,7 +1895,11 @@ function validateSchemaV6Completion(
           ? canonicalOptionPolicies[commandPath][long]
           : undefined;
       const expectedConflicts =
-        strings(canonicalCommandPolicy?.conflicts) ??
+        (commandPath === "switch" &&
+        canonicalCommandPolicy &&
+        commandOptions(command).some((item) => optionLong(item) === "--t3")
+          ? [...(strings(canonicalCommandPolicy.conflicts) ?? []), "--t3"]
+          : strings(canonicalCommandPolicy?.conflicts)) ??
         strings(policy.conflicts) ??
         strings(option.conflicts) ??
         [];
@@ -2346,6 +2370,13 @@ const launcherSemantics = new Map<string, LauncherProjection>([
     },
   ],
   [
+    "rex",
+    {
+      defaultDisposition: "managed-independent-session",
+      tabClassification: "true-tab",
+    },
+  ],
+  [
     "herdr-with-workspace",
     {
       defaultDisposition: "managed-independent-session",
@@ -2392,6 +2423,7 @@ const companionLauncherIds = (label: string, kind: CompanionKind): string[] => {
   if (normalized.includes("managed kitty")) return ["managed-kitty"];
   if (normalized.includes("tmux") && normalized.includes("sesh"))
     return ["tmux", "sesh"];
+  if (normalized === "rex") return ["rex"];
   if (normalized === "cmux") return ["cmux"];
   if (normalized.includes("herdr")) return ["herdr-with-workspace"];
   if (
@@ -2438,6 +2470,7 @@ const managedLauncherIds = new Set([
   "cmux",
   "herdr-with-workspace",
   "managed-kitty",
+  "rex",
   "sesh",
   "tmux",
 ]);
@@ -2447,7 +2480,7 @@ const defaultDisposition = (
   launcher: string,
 ): DefaultDisposition => {
   if (managedLauncherIds.has(launcher))
-    return /(?:workspace|managed (?:independent )?session|managed session|tmux window|tmux new-window|sesh-managed session|sesh connect|worktree session|exact managed session|herdr worktree open)/i.test(
+    return /(?:workspace|managed (?:independent )?session|managed session|tmux window|tmux new-window|sesh-managed session|sesh connect|worktree session|fresh Rex session|exact managed session|herdr worktree open)/i.test(
       cell,
     )
       ? "managed-independent-session"
@@ -3430,7 +3463,7 @@ export async function checkContracts(
       "SWITCH_CONFIG_MISMATCH",
       paths.configSchema,
       "modes",
-      "SwitchMode must enumerate auto, cd, launch, sesh, and herdr.",
+      "SwitchMode must enumerate auto, cd, launch, sesh, herdr, and rex.",
     );
   const switchDefaults = object(definitions.SwitchCommandDefaults)
     ? definitions.SwitchCommandDefaults
@@ -3499,7 +3532,7 @@ export async function checkContracts(
       "CREATE_CONFIG_MISMATCH",
       paths.configSchema,
       "modes",
-      "CreateLaunchMode must enumerate none, auto, sesh, and herdr.",
+      "CreateLaunchMode must enumerate none, auto, sesh, herdr, and rex.",
     );
 
   if (!("launch" in createProperties))
