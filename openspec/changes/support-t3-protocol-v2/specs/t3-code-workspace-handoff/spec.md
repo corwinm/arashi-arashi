@@ -117,7 +117,8 @@ Arashi SHALL persist a private, credential-free receipt before native dispatch. 
 #### Scenario: Accepted switch intent is retried
 
 - **WHEN** switch receives the same task and settings for an accepted protocol 2 intent on the same checkout
-- **THEN** Arashi SHALL return the saved success and navigation guidance without submitting another task
+- **THEN** Arashi SHALL verify the saved thread against the original project and checkout before returning saved success and navigation guidance without submitting another task
+- **AND** if verification fails, Arashi SHALL report the unavailable thread separately, preserve the historical acceptance and never resubmit
 - **AND** changing the task under that intent SHALL fail without launching
 
 #### Scenario: A deliberate new switch intent follows a successful handoff
@@ -141,6 +142,12 @@ Arashi SHALL persist a private, credential-free receipt before native dispatch. 
 ### Requirement: Reconcile native partial success and retain legacy receipt protection
 
 Before sending `project.create`, Arashi SHALL persist the client-generated project ID, exact checkout, environment ID and pending project mutation in the private receipt. Before sending `orchestration.launchThread`, Arashi SHALL persist the confirmed project ID, thread ID, message ID and submission marker. If either save fails, Arashi SHALL NOT send the corresponding request. Retries SHALL reconcile these identifiers. An uncertain submission SHALL only confirm acceptance, never blindly repeat it. Bridge-era and protocol 1 receipts SHALL block redispatch of the same task until manually reconciled. Cleanup and receipt failure SHALL retain proven remote success.
+
+#### Scenario: Preparation fails before sending a request
+
+- **WHEN** a local checkout recheck fails before project creation or launch, or the launch ticket cannot be obtained
+- **THEN** Arashi SHALL retain confirmed project evidence and allow the same intent to retry the unsent operation once the problem is corrected
+- **AND** any operation that may have reached T3 SHALL remain indeterminate until reconciled
 
 #### Scenario: Task acceptance response is lost
 
