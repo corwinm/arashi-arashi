@@ -3,9 +3,7 @@
 ## Purpose
 
 Define how `arashi create` resolves configured defaults, host-specific behavior, explicit overrides, and interactive repository selection.
-
 ## Requirements
-
 ### Requirement: Resolve create defaults from configuration and CLI
 
 The system SHALL resolve `arashi create` launch/switch behavior from CLI flags, invocation context, and supported create defaults while resolving branch ancestry from the shared repository base policy. `defaults.create` SHALL control only create launch and switch behavior and MUST NOT accept a `baseBranch` property. Explicit `--base` and `--repo-base` values SHALL participate in shared create/clone base-policy precedence. Editor-scoped create defaults SHALL continue to control only switch and launch behavior.
@@ -325,7 +323,7 @@ The system SHALL reject resolved post-create launch combined with create JSON mo
 
 ### Requirement: Configure post-create launch with one canonical choice
 
-The system SHALL expose `launch` as the single canonical post-create launch choice in `defaults.create` and every supported `defaults.editors.<host>.create` scope, SHALL accept `none`, `auto`, `sesh`, and `herdr`, and SHALL NOT advertise create-specific `launchMode` or `launch_mode` in generated schema, maintained examples, generated agent-readable exports, or skill guidance. `switch` SHALL remain an independent boolean, an absent `launch` SHALL preserve built-in no-launch behavior, and every launch mode other than `none` SHALL select the newly created primary worktree for post-create handling.
+The system SHALL expose `launch` as the single canonical post-create launch choice in `defaults.create` and every supported `defaults.editors.<host>.create` scope, SHALL accept `none`, `auto`, `sesh`, `herdr`, and `rex`, and SHALL NOT advertise create-specific `launchMode` or `launch_mode` in generated schema, maintained examples, generated agent-readable exports, or skill guidance. `switch` SHALL remain an independent boolean, an absent `launch` SHALL preserve built-in no-launch behavior, and every launch mode other than `none` SHALL select the newly created primary worktree for post-create handling.
 
 #### Scenario: Disabled launch is configured
 
@@ -351,6 +349,11 @@ The system SHALL expose `launch` as the single canonical post-create launch choi
 - **THEN** Arashi invokes the existing Herdr post-create behavior regardless of whether the invocation began in a Herdr-managed pane
 - **AND** selects the newly created primary worktree for post-create handling
 
+#### Scenario: Explicit Rex launch is configured
+
+- **WHEN** the matching create-default scope sets `launch` to `rex` and the user supplies no override
+- **THEN** Arashi verifies the invoking Rex app before mutation and opens only the primary worktree in a fresh Rex session after successful creation
+
 #### Scenario: Launch choice is absent
 
 - **WHEN** the matching terminal or editor-hosted create-default scope omits `launch`
@@ -358,7 +361,7 @@ The system SHALL expose `launch` as the single canonical post-create launch choi
 
 #### Scenario: Launch implies switch despite switch opt-out
 
-- **WHEN** resolved launch is `auto`, `sesh`, or `herdr` and configured or explicit switch behavior is disabled
+- **WHEN** resolved launch is `auto`, `sesh`, `herdr`, or `rex` and configured or explicit switch behavior is disabled
 - **THEN** Arashi still selects the newly created primary worktree and performs the resolved launch
 
 #### Scenario: Switch remains independent when launch is disabled
@@ -368,22 +371,22 @@ The system SHALL expose `launch` as the single canonical post-create launch choi
 
 #### Scenario: Explicit launcher overrides configuration and generic launch flags
 
-- **WHEN** the user passes `--sesh` or `--herdr` and matching create defaults select another launch mode, `--launch` is also present, or `--no-launch` is also present
+- **WHEN** the user passes `--sesh`, `--herdr`, or `--rex` and matching create defaults select another launch mode, `--launch` is also present, or `--no-launch` is also present
 - **THEN** the explicit launcher selects and implies launch for that invocation
 
 #### Scenario: Explicit automatic launch overrides configuration
 
-- **WHEN** the user passes `--launch` without an explicit launcher and matching create defaults select `none`, `sesh`, or `herdr`
+- **WHEN** the user passes `--launch` without an explicit launcher and matching create defaults select `none`, `sesh`, `herdr`, or `rex`
 - **THEN** Arashi uses automatic launch for that invocation
 
 #### Scenario: Launch opt-out suppresses configured launch
 
-- **WHEN** matching create defaults select `auto`, `sesh`, or `herdr` and the user passes `--no-launch` without `--sesh` or `--herdr`
+- **WHEN** matching create defaults select `auto`, `sesh`, `herdr`, or `rex` and the user passes `--no-launch` without an explicit launcher or `--tab`
 - **THEN** Arashi resolves launch to `none` for that invocation
 
 #### Scenario: Explicit create launchers conflict
 
-- **WHEN** the user combines `--sesh` with `--herdr`
+- **WHEN** the user combines two or more of `--tmux`, `--sesh`, `--herdr`, and `--rex`
 - **THEN** Arashi rejects the invocation before repository discovery, worktree creation, hooks, launch, or other workspace mutation
 - **AND** instructs the user to choose exactly one launcher
 
@@ -401,7 +404,7 @@ The system SHALL expose `launch` as the single canonical post-create launch choi
 #### Scenario: Canonical create schema is generated
 
 - **WHEN** Arashi generates its configuration schema
-- **THEN** `CreateCommandDefaults.launch` enumerates `none`, `auto`, `sesh`, and `herdr`
+- **THEN** `CreateCommandDefaults.launch` enumerates `none`, `auto`, `sesh`, `herdr`, and `rex`
 - **AND** `CreateCommandDefaults.switch` remains boolean
 - **AND** create-specific `launchMode` and `launch_mode` are not canonical schema properties
 
