@@ -12,7 +12,7 @@
 
 - [x] 3.1 Update compatibility and recovery in docs and skills.
 - [x] 3.2 Validate CLI, companion repositories and read-only preview. Record test limits.
-- [ ] 3.3 After [CLI implementation and tests](https://github.com/corwinm/arashi/pull/230), [docs](https://github.com/corwinm/arashi-docs/pull/141) and [skills](https://github.com/corwinm/arashi-skills/pull/89) merge in order, archive and validate the approved delta before closing [#402](https://github.com/corwinm/arashi-arashi/issues/402).
+- [x] 3.3 After [CLI implementation and tests](https://github.com/corwinm/arashi/pull/230), [docs](https://github.com/corwinm/arashi-docs/pull/141) and [skills](https://github.com/corwinm/arashi-skills/pull/89) merge in order, archive and validate the approved delta before closing [#402](https://github.com/corwinm/arashi-arashi/issues/402).
 
 ## Validation notes
 
