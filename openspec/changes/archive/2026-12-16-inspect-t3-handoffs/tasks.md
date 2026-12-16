@@ -1,0 +1,4 @@
+- [x] Validate receipt inspection and read-only reconciliation against protocol 2 fixtures.
+- [x] Extend standalone creation and navigation with regression tests.
+- [x] Synchronize contracts, workflow, evidence matrix and packaged guidance.
+- [x] Review and deliver companion PRs before archive.
