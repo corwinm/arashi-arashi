@@ -14,7 +14,7 @@ Implementation belongs in the affected repository under `repos/` and uses that r
 
 ## Setup
 
-Root validation uses Node.js 24.18.0 or later and pnpm 11.22.0:
+Root validation uses Node.js 24.18.0 or later and pnpm 12.30.1:
 
 ```bash
 corepack enable
