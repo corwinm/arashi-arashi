@@ -12,7 +12,7 @@ The system SHALL provide a `--sesh` flag that uses sesh-based switching when run
 #### Scenario: sesh mode requested outside tmux
 
 - **WHEN** the user runs `arashi switch --sesh` outside both tmux and Rex
-- **THEN** the system explains that sesh requires tmux or a live local Rex pane
+- **THEN** the system exits non-zero and explains that sesh requires tmux or a live local Rex pane
 
 #### Scenario: sesh binary is unavailable
 
@@ -23,9 +23,14 @@ The system SHALL provide a `--sesh` flag that uses sesh-based switching when run
 
 ### Requirement: Local Rex sessions through sesh
 
-Explicit and configured sesh SHALL preserve older tmux workflows inside tmux, including nested tmux. Outside tmux a live Rex pane SHALL require sesh 2.36+ within 2.x, automatic Rex detection or a matching pin, local-only routing and a verified local app. Conflicting pins SHALL fail.
+Explicit and configured sesh SHALL preserve older tmux workflows inside tmux, including nested tmux. Outside tmux a live Rex pane SHALL require sesh 2.36+ within 2.x, automatic Rex detection or a matching pin, local-only routing and a verified local app. Conflicting pins SHALL fail for local Rex. Inside tmux the new window resolves its own sesh backend.
 
 #### Scenario: Resolve sesh launch intent
 
 - **WHEN** the user switches with sesh in Rex
 - **THEN** reuse one exact directory match or pass the absolute path as one background connect argument, verify the resulting path and select by full client and session IDs without guessing from focus or labels
+
+#### Scenario: Remote Control denies display
+
+- **WHEN** Remote Control denies selection of a new or reused session
+- **THEN** switch exits non-zero, identifies the session and offers selection-only recovery without repeating creation or changing permissions
