@@ -171,7 +171,7 @@ The system SHALL select a strict managed context before its containing terminal 
 
 #### Scenario: tmux window is an explicit equivalent
 
-- **WHEN** tmux or sesh is selected with either disposition
+- **WHEN** tmux or sesh inside tmux is selected with either disposition
 - **THEN** Arashi creates the existing tmux window rooted at the exact worktree
 - **AND** identifies the tmux window as the managed independent-session and tab equivalent
 
@@ -367,3 +367,12 @@ Live session launches SHALL verify Rex availability, the exact source pane, an u
 
 - **WHEN** selection is denied or cannot be confirmed
 - **THEN** retain worktrees and both sessions and report the new label, full ID and manual selection instructions without another creation
+
+### Requirement: Local Rex sessions through sesh
+
+Bare `--tab` SHALL bypass configured sesh. In Rex outside tmux explicit `--sesh --tab` SHALL fail before mutation because sesh 2.36 window commands cannot guarantee full invoking session identity.
+
+#### Scenario: Resolve sesh launch intent
+
+- **WHEN** the user selects both flags in Rex outside tmux
+- **THEN** return `TAB_DISPOSITION_UNSUPPORTED` without fallback
