@@ -4,6 +4,8 @@
 
 The default human assessment SHALL lead with the target, mode, readiness and next action. It SHALL distinguish pending decisions from recorded approvals and identify participating repositories, branches, risks and warnings. It SHALL group identical planned operations and hook previews with counts, preserve exceptions, state whether local branches will be kept or deleted, and omit empty sections and irrelevant placeholders.
 
+Before the first prompt for manual completion, discard or removal consent, interactive finish SHALL show the cleanup plan and identify each affected repository and its branch.
+
 The full per-repository evidence and exact ordered plan SHALL remain available through `-v` or `--verbose` and JSON. Presentation MUST NOT change prompts, safety checks, authorization, redaction, JSON or exit behavior.
 
 The outcome SHALL report changed conditions that invalidate the plan, explicitly state when nothing was removed if known, and identify failed or skipped operations after partial cleanup. It MUST NOT repeat an assessment already displayed.
@@ -28,10 +30,11 @@ The outcome SHALL report changed conditions that invalidate the plan, explicitly
 - **WHEN** a user requests a verbose dry run with a valid plan
 - **THEN** the report includes screened integration evidence and ordered worktree and branch operations
 
-#### Scenario: Interactive outcome
+#### Scenario: Interactive cleanup across different branches
 
-- **WHEN** the plan has already been displayed before consent
-- **THEN** finish reports the outcome without repeating the assessment and distinguishes a declined cleanup from partial failure
+- **WHEN** a child worktree uses a different branch from its parent and finish requires consent
+- **THEN** finish shows both repositories and their respective branches before the first consent prompt
+- **AND** after the decision, finish reports the outcome once and distinguishes a declined cleanup from partial failure
 
 #### Scenario: Conditions change before removal
 
