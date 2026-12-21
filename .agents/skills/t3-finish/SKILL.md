@@ -3,7 +3,7 @@ name: t3-finish
 description: Finish an Arashi task in T3 Code by merging eligible companion PRs, asking about release, checking post-merge builds, cleaning the task workspace and settling its thread.
 ---
 
-Read AGENTS.md and docs/implementation-workflow.md. Use the sibling t3-checkup procedure to inventory the whole task. Confirm the task thread, original checkout, workspace path, branches and PRs. Track merged SHAs and completed steps across turns. Resume from verified state.
+Read AGENTS.md and docs/implementation-workflow.md. Use the sibling t3-checkup procedure in read-only mode to inventory the whole task. Confirm the task thread, original checkout, workspace path, branches and PRs. Track merged SHAs and completed steps across turns. Resume from verified state.
 
 1. Preflight all remaining PRs before merging any. Stop and explain the affected PR, evidence and required action for missing work, a closed unmerged PR, draft, conflict, blocking feedback, missing required review, failing or pending required checks, stale approval, unexpected head or unknown eligibility. Report drift and respect base freshness rules. For pending checks or reviews use watch_pull_request and resume on updates. Never bypass protections.
 2. Recheck each head and eligibility immediately before T3 pull_request_merge. Prefer squash with Conventional Commit titles. Follow dependency order, CLI then docs then skills, other affected children before meta. Confirm each merge and record its resulting commit. Skip verified merges. Stop on a new blocker and report partial progress.
