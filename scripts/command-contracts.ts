@@ -3526,7 +3526,10 @@ export async function checkContracts(
     ? definitions.CreateLaunchMode
     : {};
   const cliCreateModes = strings(cliCreateConfig?.modes) ?? [];
-  if (!sameStrings(strings(createLaunchMode.enum), cliCreateModes))
+  if (
+    !cliCreateModes.includes("t3") ||
+    !sameStrings(strings(createLaunchMode.enum), cliCreateModes)
+  )
     add(
       d,
       "error",

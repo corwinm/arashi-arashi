@@ -953,30 +953,47 @@ describe("cross-repository command contracts", () => {
       }),
     );
   });
-  test("derives coordinated create semantics from the CLI contract and schema", async () => {
-    const root = await fixture();
-    const modes = ["none", "auto", "sesh", "herdr", "rex", "t3", "future"];
-    for (const relativePath of [
-      "repos/arashi/contracts/create-launch-config.json",
-      "repos/arashi-docs/contracts/create-launch-config.json",
-      "repos/arashi-skills/contracts/create-launch-config.json",
-    ]) {
-      const path = join(root, relativePath);
-      const data = JSON.parse(await readFile(path, "utf8"));
-      data.modes = modes;
-      await writeFile(path, JSON.stringify(data));
-    }
-    const schemaPath = join(root, "repos/arashi/schema/config.schema.json");
-    const schema = JSON.parse(await readFile(schemaPath, "utf8"));
-    schema.definitions.CreateLaunchMode.enum = modes;
-    await writeFile(schemaPath, JSON.stringify(schema));
+  test.each([true, false])(
+    "allows coordinated create extensions only with t3 present (%s)",
+    async (withT3) => {
+      const root = await fixture();
+      const modes = [
+        "none",
+        "auto",
+        "sesh",
+        "herdr",
+        "rex",
+        ...(withT3 ? ["t3"] : []),
+        "future",
+      ];
+      for (const relativePath of [
+        "repos/arashi/contracts/create-launch-config.json",
+        "repos/arashi-docs/contracts/create-launch-config.json",
+        "repos/arashi-skills/contracts/create-launch-config.json",
+      ]) {
+        const path = join(root, relativePath);
+        const data = JSON.parse(await readFile(path, "utf8"));
+        data.modes = modes;
+        await writeFile(path, JSON.stringify(data));
+      }
+      const schemaPath = join(root, "repos/arashi/schema/config.schema.json");
+      const schema = JSON.parse(await readFile(schemaPath, "utf8"));
+      schema.definitions.CreateLaunchMode.enum = modes;
+      await writeFile(schemaPath, JSON.stringify(schema));
 
-    expect(
-      (await checkContracts(root)).diagnostics.filter((diagnostic) =>
-        diagnostic.code.startsWith("CREATE_CONFIG"),
-      ),
-    ).toEqual([]);
-  });
+      const errors = (await checkContracts(root)).diagnostics.filter(
+        (diagnostic) => diagnostic.code.startsWith("CREATE_CONFIG"),
+      );
+      if (withT3) expect(errors).toEqual([]);
+      else
+        expect(errors).toContainEqual(
+          expect.objectContaining({
+            code: "CREATE_CONFIG_MISMATCH",
+            subject: "modes",
+          }),
+        );
+    },
+  );
   test("rejects effective create refs and editor schema drift", async () => {
     const root = await fixture();
     const path = join(root, "repos/arashi/schema/config.schema.json");
