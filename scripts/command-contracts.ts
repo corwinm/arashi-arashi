@@ -227,7 +227,7 @@ export const createBaseSemanticPolicy: Obj = {
   },
 };
 const execFileAsync = promisify(execFile);
-const switchModes = ["auto", "cd", "launch", "sesh", "herdr", "rex"];
+const switchModes = ["auto", "cd", "launch", "sesh", "herdr", "rex", "t3"];
 const switchAutoOrder = [
   "tmux",
   "herdr",
@@ -524,14 +524,14 @@ const completionCandidates = new Map<string, Obj>([
     "config effective.--create-launch",
     {
       candidateKind: "choice",
-      choices: ["auto", "herdr", "none", "rex", "sesh"],
+      choices: ["auto", "herdr", "none", "rex", "sesh", "t3"],
     },
   ],
   [
     "config effective.--switch-mode",
     {
       candidateKind: "choice",
-      choices: ["auto", "cd", "herdr", "launch", "rex", "sesh"],
+      choices: ["auto", "cd", "herdr", "launch", "rex", "sesh", "t3"],
     },
   ],
   [
@@ -1176,6 +1176,7 @@ const switchPolicyExpected = (long: string): Obj | undefined => {
           cd: "launch",
           herdr: "preserve-named-launcher",
           rex: "preserve-named-launcher",
+          t3: "preserve-named-launcher",
           launch: "launch",
           sesh: "preserve-named-launcher",
         },
@@ -1204,6 +1205,7 @@ const switchPolicyExpected = (long: string): Obj | undefined => {
           cd: "preserve-configured-or-contextual-behavior",
           herdr: "automatic-launch",
           rex: "automatic-launch",
+          t3: "automatic-launch",
           launch: "preserve-configured-or-contextual-behavior",
           sesh: "automatic-launch",
         },
@@ -1398,7 +1400,7 @@ const normalizedDocsCliOptions: Obj = {
     launchPreservesConfiguredLauncher: true,
     ignoreConfiguredLauncher: {
       preserveBehaviorModes: ["auto", "cd", "launch"],
-      namedLaunchModesBecomeAutomatic: ["sesh", "herdr", "rex"],
+      namedLaunchModesBecomeAutomatic: ["sesh", "herdr", "rex", "t3"],
     },
     cdConflicts: ["launch", "tab", "explicit-launcher"],
     explicitLauncherWithTabAuthoritative: true,
@@ -3463,7 +3465,7 @@ export async function checkContracts(
       "SWITCH_CONFIG_MISMATCH",
       paths.configSchema,
       "modes",
-      "SwitchMode must enumerate auto, cd, launch, sesh, herdr, and rex.",
+      "SwitchMode must enumerate auto, cd, launch, sesh, herdr, rex, and t3.",
     );
   const switchDefaults = object(definitions.SwitchCommandDefaults)
     ? definitions.SwitchCommandDefaults
@@ -3532,7 +3534,7 @@ export async function checkContracts(
       "CREATE_CONFIG_MISMATCH",
       paths.configSchema,
       "modes",
-      "CreateLaunchMode must enumerate none, auto, sesh, herdr, and rex.",
+      "CreateLaunchMode must enumerate none, auto, sesh, herdr, rex, and t3.",
     );
 
   if (!("launch" in createProperties))
