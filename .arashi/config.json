@@ -5,10 +5,10 @@
   "worktreesDir": ".arashi/worktrees",
   "defaults": {
     "create": {
-      "launch": "sesh"
+      "launch": "t3"
     },
     "switch": {
-      "mode": "sesh"
+      "mode": "t3"
     }
   },
   "hooks": {
