@@ -7,13 +7,15 @@ description: Take an issue or direct task through an Arashi workspace, T3 implem
 
 Read AGENTS.md and docs/implementation-workflow.md. Confirm scope, acceptance criteria and affected repos. Search the meta-repo and link any issue taken on. Check `aw list` and T3 threads before creating anything. Resume matching work at implementation.
 
-For new multi-repo work or any child change, verify the official `t3` CLI is available on PATH or via `--t3-cli`. Follow the [handoff guide](../../../repos/arashi-docs/docs/workflows/t3-code.md) for setup and retries. Dry-run first. Include the parent and each affected child, preserving permission restrictions.
+For child changes include the parent and every affected child. Preview with `--dry-run`, then create once.
 
 ```sh
-aw create issue-123-example --only arashi-arashi,arashi --t3 --prompt-file "$prompt" --permission approval-required
+aw create issue-123-example --only arashi-arashi,arashi --no-launch --no-switch
 ```
 
-Pass the task, decisions, original checkout, repo list and instructions to resume this skill at implementation without creating another workspace. Confirm acceptance, share the thread link and leave implementation there. For new meta-only work skip the CLI and use `t3_worktree_handoff` with the same continuation.
+Verify checkout paths and branches. Use `t3_thread_launch` with `workspaceStrategy: {type: "existing_worktree", worktreePath: "<absolute parent worktree>"}`. Inherit model and permissions unless directed otherwise. For meta-only changes use `t3_worktree_handoff`.
+
+Pass the task, decisions, original checkout, repo list and instructions to resume at implementation. Verify acceptance and share the returned link. On uncertainty check existing threads before retrying. Alternatively use [aw create --t3](../../../repos/arashi-docs/docs/workflows/t3-code.md) instead of both steps with a compatible CLI and matching permissions.
 
 ## Implement and publish
 

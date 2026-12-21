@@ -1,6 +1,6 @@
 ---
 name: t3-checkup
-description: Check Arashi progress in T3 Code, update behind branches, retry transient CI failures and report unresolved feedback.
+description: Check Arashi progress in T3 Code, update behind branches, fix CI failures and valid CodeRabbit findings and report unresolved feedback.
 ---
 
 ## Inspect
@@ -12,10 +12,11 @@ Identify task repos from the thread, issue, workspace and companion PRs. Include
 Act by default, including on drafts. Skip maintenance for report-only requests and finish preflight. Continue independent repos when one is blocked.
 
 - Fast-forward clean local branches to verified upstreams when possible. Preserve dirty, divergent and unpublished work.
-- For a behind, task-owned open PR, prepare a clean merge of its actual base in a temporary detached worktree at the verified remote PR SHA. Skip conflicts, prohibited merges, approval dismissal and queued PRs.
-- Run repo checks there. Recheck both refs and push only a validated result to the explicit PR remote and branch without force. On failure leave the task branch unchanged. Remove only your disposable worktree after checking for unexpected edits. Retry from fresh remote state next time.
-- After success fast-forward a clean matching checkout if possible. For clean unpublished task branches, integrate the base locally under the same checks and fast-forward only after success.
-- Inspect CI logs. Retry only confirmed transient, side-effect-free failures once per job and SHA.
+- Diagnose failed jobs from logs. Retry transient, side-effect-free failures once per job and SHA. Check CodeRabbit summaries, inline and outside-diff findings against current code. Escalate ambiguous or behavior-changing requests.
+- For task-owned open PRs, work in a temporary detached worktree at the verified remote head. Skip queued PRs and changes that would dismiss approvals. Merge the actual base when behind and permitted. Stop on conflicts.
+- Fix reproducible CI regressions and valid in-scope feedback, adding regression tests as appropriate. Review the diff and run repo checks. Recheck both refs before pushing validated commits to the explicit PR branch without force.
+- On failure preserve local work and any unique fixes. Remove only disposable worktrees. Fast-forward clean matching checkouts after success. For unpublished branches validate base updates locally and keep them local.
+- Verify CI and CodeRabbit on the new SHA. Use `watch_pull_request` for pending results. Report stalled or rate-limited reviews. Stop if the same failure recurs.
 
 ## Report
 
