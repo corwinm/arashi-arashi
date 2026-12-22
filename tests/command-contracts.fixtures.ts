@@ -20,7 +20,7 @@ const roots: string[] = [];
 const createLaunchContract = {
   schemaVersion: 1,
   canonicalField: "defaults.create.launch",
-  modes: ["none", "auto", "sesh", "herdr", "rex"],
+  modes: ["none", "auto", "sesh", "herdr", "rex", "t3"],
   absentMode: "none",
   switch: {
     field: "defaults.create.switch",
@@ -54,7 +54,7 @@ const createLaunchContract = {
     "opposite-explicit-launchers",
     "invalid-values",
   ],
-  jsonRestrictedModes: ["auto", "sesh", "herdr", "rex"],
+  jsonRestrictedModes: ["auto", "sesh", "herdr", "rex", "t3"],
   failurePreservesCreatedWorktrees: true,
 };
 const kittyWorktreeSessionContract = {
@@ -443,7 +443,9 @@ async function fixture(): Promise<string> {
             switch: { type: "boolean" },
           },
         },
-        CreateLaunchMode: { enum: ["none", "auto", "sesh", "herdr", "rex"] },
+        CreateLaunchMode: {
+          enum: ["none", "auto", "sesh", "herdr", "rex", "t3"],
+        },
         EditorCommandDefaults: {
           properties: {
             create: { $ref: "#/definitions/CreateCommandDefaults" },
@@ -460,13 +462,15 @@ async function fixture(): Promise<string> {
           additionalProperties: false,
           properties: { mode: { $ref: "#/definitions/SwitchMode" } },
         },
-        SwitchMode: { enum: ["auto", "cd", "launch", "sesh", "herdr", "rex"] },
+        SwitchMode: {
+          enum: ["auto", "cd", "launch", "sesh", "herdr", "rex", "t3"],
+        },
       },
     },
     "repos/arashi-docs/contracts/switch-config.json": {
       schemaVersion: 1,
       canonicalField: "defaults.switch.mode",
-      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex"],
+      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex", "t3"],
       absentMode: "launch",
       autoOrder: ["tmux", "herdr", "cmux", "ide", "kitty", "cd", "platform"],
       legacyFields: [
@@ -481,7 +485,7 @@ async function fixture(): Promise<string> {
     "repos/arashi-skills/contracts/switch-config.json": {
       schemaVersion: 1,
       canonicalField: "defaults.switch.mode",
-      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex"],
+      modes: ["auto", "cd", "launch", "sesh", "herdr", "rex", "t3"],
       absentMode: "launch",
       autoOrder: ["tmux", "herdr", "cmux", "ide", "kitty", "cd", "platform"],
       legacyFields: [
