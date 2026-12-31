@@ -207,7 +207,7 @@ T3 handoff SHALL accept stable official T3 releases >=0.1.15 with matching CLI/s
 #### Scenario: Authenticated doctor
 
 - **WHEN** doctor verifies a compatible protocol 2 checkout with explicit authentication
-- **THEN** it SHALL use its own short-lived session, a ticketed catalog read and a protocol 2 shell read, revoke its session and report cleanup independently
+- **THEN** it SHALL use its own short-lived session, a ticketed catalog read and a projects API read, revoke its session and report cleanup independently
 - **AND** it SHALL NOT create a project, thread, task or receipt
 
 #### Scenario: Protocol 2 launch
