@@ -31,6 +31,9 @@ Fast-forward clean affected main checkouts and report skipped branches.
 
 For coordinated workspaces run `aw finish <task-path> --dry-run --json` from the original checkout. Inspect readiness even on exit 0. Verify targets and clean trees. Stop on blocked or unexplained risk. For unknown squash integration, confirm delivery only when the merged PR head matches the local tip and all commits are accounted for.
 
-Recheck that no work has resumed in the target before removal. Run `aw finish <task-path>` interactively for coordinated workspaces or use safe Git removal for standalone worktrees. Review prompts, never force or discard work.
+Recheck that no work has resumed before removal. Review prompts, never force or discard work.
+
+- For coordinated workspaces, run `aw finish <task-path>` interactively.
+- For each standalone worktree, after waiting for background work and immediately before `git worktree remove`, verify the tree is clean and read its current `HEAD`. Require an exact match with the merged PR's head SHA or prove the verified merged base contains that commit with `git merge-base --is-ancestor <head> <merged-base>`. If delivery is missing or uncertain, preserve the worktree, report the blocker and leave the implementation thread unsettled.
 
 Verify removal across all affected repos. On partial failure report survivors and leave the implementation thread unsettled. On success report results, clear its PR watches and call `t3_thread_organize` last with `action: "settle"` and the explicit implementation `threadId`. Keep the separate cleanup thread open.
